@@ -42,6 +42,18 @@ python app.py
 
 7. Open http://127.0.0.1:5000 in your browser.
 
+### Running the tests
+
+From the repository root, install the development dependencies and run the test suite:
+
+```bash
+cd starter
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest -q
+```
+
+The Sudoku page includes live duplicate-entry feedback, a per-game timer, hint tracking, and a Top 10 leaderboard stored in the browser's local storage. Scores are local to the browser and can be cleared with its site data. The Flask tests cover `/check` board validation; browser checks are needed for live conflicts, timer behavior, hint counting, completion/name entry, and Top 10 persistence.
+
 ## Project Instructions
 
 Use GitHub Copilot to refactor the code for this game to add more advanced features. The goal is to create a more modern and maintainable codebase and add additional functionality to the final product. You can use any combination of code completion and chat features, like Ask, Edit, or Agent modes.

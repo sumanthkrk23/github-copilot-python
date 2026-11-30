@@ -7,12 +7,48 @@
 </head>
 <body>
   <h1>Sudoku Game</h1>
-  <div id="sudoku-board"></div>
-  <div class="controls">
+  <div id="sudoku-board" role="group" aria-label="Sudoku game board"></div>
+  <div class="controls" role="group" aria-label="Game controls">
+    <span><span id="timer-label">Time:</span> <output id="timer" role="timer" aria-labelledby="timer-label" aria-live="off">00:00</output></span>
+    <label for="difficulty">Difficulty:</label>
+    <select id="difficulty">
+      <option value="40">Easy</option>
+      <option value="35" selected>Medium</option>
+      <option value="30">Hard</option>
+    </select>
     <button id="new-game">New Game</button>
     <button id="check-solution">Check Solution</button>
-    <span id="message"></span>
+    <button id="hint">Hint</button>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+    <span id="message" role="status" aria-live="polite"></span>
+    <span id="entry-feedback" role="status" aria-live="polite"></span>
   </div>
+  <section id="completion" aria-labelledby="completion-title" hidden>
+    <h2 id="completion-title">Puzzle complete!</h2>
+    <p id="completion-summary"></p>
+    <form id="score-form">
+      <label for="player-name">Name for the Top 10:</label>
+      <input id="player-name" name="playerName" type="text" maxlength="30" required>
+      <button type="submit">Save score</button>
+      <button id="skip-score" type="button">Skip</button>
+    </form>
+    <p id="score-status" role="status" aria-live="polite"></p>
+  </section>
+  <section aria-labelledby="top-scores-heading">
+    <h2 id="top-scores-heading">Top 10 Scores</h2>
+    <table id="top-scores">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Time</th>
+          <th scope="col">Difficulty</th>
+          <th scope="col">Hints</th>
+        </tr>
+      </thead>
+      <tbody id="top-scores-body"></tbody>
+    </table>
+    <p id="scores-status" role="status" aria-live="polite"></p>
+  </section>
   <script src="/static/main.js"></script>
 </body>
 </html>

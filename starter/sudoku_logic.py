@@ -3,6 +3,8 @@ import random
 
 SIZE = 9
 EMPTY = 0
+MIN_CLUES = 17
+MAX_GENERATION_ATTEMPTS = 100
 
 def deep_copy(board):
     return copy.deepcopy(board)
@@ -39,19 +41,80 @@ def fill_board(board):
                 return False
     return True
 
-def remove_cells(board, clues):
-    attempts = SIZE * SIZE - clues
-    while attempts > 0:
-        row = random.randrange(SIZE)
-        col = random.randrange(SIZE)
-        if board[row][col] != EMPTY:
+def count_solutions(board):
+    for row in range(SIZE):
+        for col in range(SIZE):
+            value = board[row][col]
+            if value == EMPTY:
+                continue
+            if value not in range(1, SIZE + 1):
+                return 0
             board[row][col] = EMPTY
-            attempts -= 1
+            try:
+                if not is_safe(board, row, col, value):
+                    return 0
+            finally:
+                board[row][col] = value
+
+    solutions = 0
+
+    def search():
+        nonlocal solutions
+        if solutions >= 2:
+            return
+
+        for row in range(SIZE):
+            for col in range(SIZE):
+                if board[row][col] != EMPTY:
+                    continue
+                for candidate in range(1, SIZE + 1):
+                    if is_safe(board, row, col, candidate):
+                        board[row][col] = candidate
+                        try:
+                            search()
+                        finally:
+                            board[row][col] = EMPTY
+                        if solutions >= 2:
+                            return
+                return
+
+        solutions += 1
+
+    search()
+    return solutions
+
+def remove_cells(board, clues):
+    cells = [(row, col) for row in range(SIZE) for col in range(SIZE)]
+    random.shuffle(cells)
+    remaining_clues = SIZE * SIZE
+
+    for row, col in cells:
+        if remaining_clues == clues:
+            return True
+        value = board[row][col]
+        board[row][col] = EMPTY
+        if count_solutions(board) == 1:
+            remaining_clues -= 1
+        else:
+            board[row][col] = value
+
+    return remaining_clues == clues
 
 def generate_puzzle(clues=35):
-    board = create_empty_board()
-    fill_board(board)
-    solution = deep_copy(board)
-    remove_cells(board, clues)
-    puzzle = deep_copy(board)
-    return puzzle, solution
+    if not isinstance(clues, int) or not MIN_CLUES <= clues <= SIZE * SIZE:
+        raise ValueError(
+            f"clues must be an integer between {MIN_CLUES} and {SIZE * SIZE}"
+        )
+
+    for _ in range(MAX_GENERATION_ATTEMPTS):
+        board = create_empty_board()
+        if not fill_board(board):
+            continue
+        solution = deep_copy(board)
+        if remove_cells(board, clues):
+            return deep_copy(board), solution
+
+    raise RuntimeError(
+        f"Could not generate a unique puzzle with exactly {clues} clues "
+        f"after {MAX_GENERATION_ATTEMPTS} attempts"
+    )
