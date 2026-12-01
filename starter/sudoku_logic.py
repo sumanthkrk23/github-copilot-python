@@ -42,6 +42,11 @@ def fill_board(board):
     return True
 
 def count_solutions(board):
+    """Count solutions up to two, enough to distinguish unique from ambiguous.
+
+    Recursive search restores each temporary assignment so callers retain the
+    board they passed in, including when a second solution is found early.
+    """
     for row in range(SIZE):
         for col in range(SIZE):
             value = board[row][col]
@@ -84,6 +89,7 @@ def count_solutions(board):
     return solutions
 
 def remove_cells(board, clues):
+    """Remove clues only when the remaining puzzle still has one solution."""
     cells = [(row, col) for row in range(SIZE) for col in range(SIZE)]
     random.shuffle(cells)
     remaining_clues = SIZE * SIZE
@@ -101,6 +107,11 @@ def remove_cells(board, clues):
     return remaining_clues == clues
 
 def generate_puzzle(clues=35):
+    """Generate a puzzle with exactly ``clues`` clues and a unique solution.
+
+    Raise ValueError for unsupported clue counts and RuntimeError if bounded
+    generation attempts cannot produce the requested puzzle.
+    """
     if not isinstance(clues, int) or not MIN_CLUES <= clues <= SIZE * SIZE:
         raise ValueError(
             f"clues must be an integer between {MIN_CLUES} and {SIZE * SIZE}"

@@ -11,6 +11,7 @@ CURRENT = {
 
 
 def is_valid_board(board):
+    """Return whether board is a 9x9 grid of integer Sudoku values."""
     return (
         isinstance(board, list)
         and len(board) == sudoku_logic.SIZE
